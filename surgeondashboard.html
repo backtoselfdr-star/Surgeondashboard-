@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Surgeon Ledger | Professional Fee Tracker</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #edf3f6;
+  color: #183247;
+  font-family: Arial, sans-serif;
+}
+
+.app {
+  max-width: 650px;
+  margin: auto;
+  padding: 14px;
+}
+
+header {
+  background: #172e46;
+  color: white;
+  padding: 25px;
+  border-radius: 18px;
+}
+
+.brand {
+  color: #8fe0d5;
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+
+h1 {
+  font-size: 27px;
+  margin: 10px 0;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: #d3e2ec;
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.tabs button {
+  flex: 1;
+  background: #dce9ed;
+  color: #183247;
+}
+
+.tabs button.active {
+  background: #087e82;
+  color: white;
+}
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 13px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  margin-top: 13px;
+  border: 1px solid #dce7eb;
+}
+
+h2 {
+  font-size: 19px;
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  margin-top: 14px;
+  margin-bottom: 6px;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #b9cbd3;
+  border-radius: 9px;
+  font-size: 15px;
+  background: white;
+}
+
+textarea {
+  min-height: 75px;
+}
+
+.primary {
+  background: #087e82;
+  color: white;
+  width: 100%;
+  margin-top: 18px;
+}
+
+.secondary {
+  background: #e1f2ef;
+  color: #087e82;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.metric {
+  background: #edf7f5;
+  padding: 15px;
+  border-radius: 12px;
+}
+
+.metric small {
+  display: block;
+  color: #617986;
+  font-size: 12px;
+}
+
+.metric strong {
+  display: block;
+  font-size: 21px;
+  margin-top: 7px;
+}
+
+.bar-item {
+  margin: 15px 0;
+}
+
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.bar {
+  height: 11px;
+  background: #e1eaee;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: #087e82;
+}
+
+.followup {
+  border-bottom: 1px solid #e4ecef;
+  padding: 13px 0;
+}
+
+.followup:last-child {
+  border-bottom: none;
+}
+
+.followup strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.followup small {
+  color: #657d89;
+}
+
+.badge {
+  display: inline-block;
+  background: #fff0d7;
+  color: #805514;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: 11px;
+  margin-top: 7px;
+}
+
+.hidden {
+  display: none;
+}
+
+.notice {
+  background: #fff1d9;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 15px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.actions button {
+  flex: 1;
+}
+
+@media(max-width:400px) {
+  .app {
+    padding: 9px;
+  }
+
+  .metric strong {
+    font-size: 18px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+  <div class="brand">SURGEON LEDGER</div>
+
+  <h1>Your Fees. In Focus.</h1>
+
+  <div class="subtitle">
+    Professional fee intelligence for surgeons
+    working across multiple hospitals.
+  </div>
+</header>
+
+<div class="tabs">
+  <button id="dashboardTab" class="active"
+    onclick="showPage('dashboard')">
+    📊 Dashboard
+  </button>
+
+  <button id="entryTab"
+    onclick="showPage('entry')">
+    ➕ New Case
+  </button>
+</div>
+
+<!-- DASHBOARD -->
+
+<div id="dashboardPage">
+
+  <div class="card">
+
+    <h2>Financial Overview</h2>
+
+    <div class="metrics">
+
+      <div class="metric">
+        <small>Total Billed</small>
+        <strong id="totalBilled">KSh 0</strong>
+      </div>
+
+      <div class="metric">
+        <small>Total Collected</small>
+        <strong id="totalCollected">KSh 0</strong>
+      </div>
+
+      <div class="metric">
+        <small>Still Owed</small>
+        <strong id="totalOwed">KSh 0</strong>
+      </div>
+
+      <div class="metric">
+        <small>Never Billed</small>
+        <strong id="neverBilled">KSh 0</strong>
+      </div>
+
+      <div class="metric">
+        <small>Collection Rate</small>
+        <strong id="collectionRate">0%</strong>
+      </div>
+
+      <div class="metric">
+        <small>Total Cases</small>
+        <strong id="totalCases">0</strong>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="card">
+    <h2>Outstanding by Hospital</h2>
+    <div id="hospitalChart"></div>
+  </div>
+
+  <div class="card">
+    <h2>Outstanding by Payer</h2>
+    <div id="payerChart"></div>
+  </div>
+
+  <div class="card">
+    <h2>🚨 Follow Up Today</h2>
+
+    <p style="font-size:12px;color:#657d89">
+      Unbilled cases, rejected claims and balances
+      outstanding more than 60 days.
+    </p>
+
+    <div id="followupList"></div>
+  </div>
+
+  <div class="card">
+
+    <h2>Data Management</h2>
+
+    <div class="actions">
+      <button class="secondary"
+        onclick="exportCSV()">
+        Download CSV
+      </button>
+
+      <button class="secondary"
+        onclick="resetDemo()">
+        Reset Demo
+      </button>
+    </div>
+
+    <div class="notice">
+      This prototype stores information locally
+      in your browser. It does not synchronize
+      with hospitals, insurers, SHA or bank accounts.
+    </div>
+
+  </div>
+
+</div>
+
+<!-- QUICK CASE ENTRY -->
+
+<div id="entryPage" class="hidden">
+
+  <div class="card">
+
+    <h2>🩺 New Surgical Case</h2>
+
+    <p style="font-size:12px;color:#657d89">
+      Record the case using a reference ID only.
+      Do not enter patient names or identifying details.
+    </p>
+
+    <form id="caseForm">
+
+      <label>Date of Surgery *</label>
+      <input type="date" id="surgeryDate" required>
+
+      <label>Hospital *</label>
+      <input id="hospital"
+        list="hospitalOptions"
+        placeholder="Select or type hospital"
+        required>
+
+      <datalist id="hospitalOptions">
+        <option value="Hospital A">
+        <option value="Hospital B">
+        <option value="Hospital C">
+        <option value="Hospital D">
+      </datalist>
+
+      <label>Procedure *</label>
+      <input id="procedure"
+        placeholder="Short procedure description"
+        required>
+
+      <label>Payer *</label>
+      <select id="payer">
+        <option>SHA</option>
+        <option>Private Insurer</option>
+        <option>Corporate Scheme</option>
+        <option>Self-pay</option>
+      </select>
+
+      <label>Payer Name</label>
+      <input id="payerName"
+        placeholder="Insurer or corporate scheme">
+
+      <label>Agreed Professional Fee (KSh) *</label>
+      <input type="number" id="agreedFee"
+        min="0" required>
+
+      <label>Date Billed</label>
+      <input type="date" id="dateBilled">
+
+      <label>Amount Billed (KSh)</label>
+      <input type="number" id="amountBilled"
+        min="0" value="0">
+
+      <label>Amount Paid (KSh)</label>
+      <input type="number" id="amountPaid"
+        min="0" value="0">
+
+      <label>Date Paid</label>
+      <input type="date" id="datePaid">
+
+      <label>Payment Method</label>
+      <select id="paymentMethod">
+        <option value="">Not specified</option>
+        <option>Bank</option>
+        <option>M-Pesa</option>
+        <option>Cheque</option>
+        <option>Hospital Remittance</option>
+      </select>
+
+      <label>Claim Status</label>
+      <select id="status">
+        <option>Not billed</option>
+        <option>Billed/pending</option>
+        <option>Part paid</option>
+        <option>Paid</option>
+        <option>Rejected</option>
+      </select>
+
+      <label>Rejection Reason</label>
+      <input id="rejectionReason"
+        placeholder="If applicable">
+
+      <label>Notes</label>
+      <textarea id="notes"
+        placeholder="Administrative notes only"></textarea>
+
+      <button type="submit" class="primary">
+        ✅ Save Surgical Case
+      </button>
+
+    </form>
+
+  </div>
+
+</div>
+
+</div>
+
+<script>
+
+// LOCAL STORAGE
+
+const STORAGE_KEY = "surgeon_ledger_demo";
+
+let cases = [];
+
+
+// FICTIONAL SAMPLE DATA
+
+function sampleCases() {
+
+  const hospitals = [
+    "Hospital A",
+    "Hospital B",
+    "Hospital C",
+    "Hospital D"
+  ];
+
+  const payers = [
+    "SHA",
+    "Private Insurer",
+    "Corporate Scheme",
+    "Self-pay"
+  ];
+
+  const statuses = [
+    "Not billed",
+    "Billed/pending",
+    "Part paid",
+    "Paid",
+    "Rejected"
+  ];
+
+  const records = [];
+
+  for (let i = 0; i < 90; i++) {
+
+    const month = 6 + Math.floor(i / 15);
+    const day = 1 + (i * 7) % 27;
+
+    const date =
+      "2026-" +
+      String(month + 1).padStart(2,"0") +
+      "-" +
+      String(day).padStart(2,"0");
+
+    const fee = 30000 + (i * 7919) % 150000;
+
+    const status = statuses[i % statuses.length];
+
+    const billed =
+      status === "Not billed" ? 0 : fee;
+
+    const paid =
+      status === "Paid"
+        ? billed
+        : status === "Part paid"
+        ? Math.round(billed * 0.45)
+        : 0;
+
+    records.push({
+
+      id: "SL-" + String(i + 1).padStart(4,"0"),
+
+      date,
+      hospital: hospitals[i % hospitals.length],
+      procedure: "Sample surgical procedure",
+      payer: payers[i % payers.length],
+
+      agreedFee: fee,
+      billed,
+      paid,
+
+      dateBilled: billed ? date : "",
+      datePaid: paid ? date : "",
+
+      paymentMethod: paid ? "Bank" : "",
+      status,
+      rejectionReason:
+        status === "Rejected"
+          ? "Documentation query"
+          : "",
+
+      notes: ""
+
+    });
+
+  }
+
+  return records;
+}
+
+
+// LOAD DATA
+
+function loadData() {
+
+  try {
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    cases = saved
+      ? JSON.parse(saved)
+      : sampleCases();
+
+    if (!Array.isArray(cases)) {
+      cases = sampleCases();
+    }
+
+  } catch (error) {
+
+    cases = sampleCases();
+
+  }
+
+}
+
+
+// SAVE DATA
+
+function saveData() {
+
+  try {
+
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(cases)
+    );
+
+  } catch (error) {
+
+    alert("Could not save data on this device.");
+
+  }
+
+}
+
+
+// MONEY FORMAT
+
+function money(value) {
+
+  return "KSh " +
+    Math.round(value).toLocaleString("en-KE");
+
+}
+
+
+// HTML ESCAPING
+
+function safe(value) {
+
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[character]));
+
+}
+
+
+// PAGE NAVIGATION
+
+function showPage(page) {
+
+  document.getElementById("dashboardPage")
+    .classList.toggle("hidden",page !== "dashboard");
+
+  document.getElementById("entryPage")
+    .classList.toggle("hidden",page !== "entry");
+
+  document.getElementById("dashboardTab")
+    .classList.toggle("active",page === "dashboard");
+
+  document.getElementById("entryTab")
+    .classList.toggle("active",page === "entry");
+
+  if (page === "dashboard") {
+    renderDashboard();
+  }
+
+}
+
+
+// RENDER BAR CHART
+
+function renderBars(elementId,groups) {
+
+  const entries = Object.entries(groups)
+    .sort((a,b) => b[1] - a[1]);
+
+  const maximum = Math.max(
+    1,
+    ...entries.map(item => item[1])
+  );
+
+  document.getElementById(elementId).innerHTML =
+    entries.map(([name,value]) => `
+
+      <div class="bar-item">
+
+        <div class="bar-label">
+          <span>${safe(name)}</span>
+          <strong>${money(value)}</strong>
+        </div>
+
+        <div class="bar">
+          <div class="bar-fill"
+            style="width:${value/maximum*100}%">
+          </div>
+        </div>
+
+      </div>
+
+    `).join("");
+
+}
+
+
+// DASHBOARD
+
+function renderDashboard() {
+
+  let billed = 0;
+  let collected = 0;
+  let owed = 0;
+  let unbilled = 0;
+
+  const hospitals = {};
+  const payers = {};
+
+  const followups = [];
+
+  const today = new Date();
+
+  cases.forEach(item => {
+
+    const fee = Number(item.agreedFee) || 0;
+    const bill = Number(item.billed) || 0;
+    const paid = Number(item.paid) || 0;
+
+    const balance = Math.max(0,bill - paid);
+
+    billed += bill;
+    collected += paid;
+    owed += balance;
+
+    if (item.status === "Not billed") {
+      unbilled += fee;
+    }
+
+    hospitals[item.hospital] =
+      (hospitals[item.hospital] || 0) + balance;
+
+    payers[item.payer] =
+      (payers[item.payer] || 0) + balance;
+
+    const days = Math.max(
+      0,
+      Math.floor(
+        (today - new Date(item.date)) / 86400000
+      )
+    );
+
+    const needsFollowup =
+      item.status === "Not billed" ||
+      item.status === "Rejected" ||
+      (balance > 0 && days > 60);
+
+    if (needsFollowup) {
+
+      followups.push({
+        ...item,
+        balance,
+        days,
+        priorityAmount:
+          balance > 0 ? balance : fee
+      });
+
+    }
+
+  });
+
+  document.getElementById("totalBilled")
+    .textContent = money(billed);
+
+  document.getElementById("totalCollected")
+    .textContent = money(collected);
+
+  document.getElementById("totalOwed")
+    .textContent = money(owed);
+
+  document.getElementById("neverBilled")
+    .textContent = money(unbilled);
+
+  document.getElementById("collectionRate")
+    .textContent =
+      billed > 0
+        ? (collected / billed * 100).toFixed(1) + "%"
+        : "0%";
+
+  document.getElementById("totalCases")
+    .textContent = cases.length;
+
+  renderBars("hospitalChart",hospitals);
+  renderBars("payerChart",payers);
+
+  followups.sort(
+    (a,b) => b.priorityAmount - a.priorityAmount
+  );
+
+  document.getElementById("followupList").innerHTML =
+    followups.slice(0,20).map(item => `
+
+      <div class="followup">
+
+        <strong>
+          ${safe(item.id)} •
+          ${money(item.priorityAmount)}
+        </strong>
+
+        <div>${safe(item.hospital)}</div>
+
+        <small>
+          ${safe(item.payer)} •
+          ${item.days} days since surgery
+        </small>
+
+        <br>
+
+        <span class="badge">
+          ${safe(item.status)}
+        </span>
+
+      </div>
+
+    `).join("") ||
+    "<p>No follow-ups currently identified.</p>";
+
+}
+
+
+// SAVE NEW CASE
+
+document.getElementById("caseForm")
+  .addEventListener("submit",function(event) {
+
+    event.preventDefault();
+
+    const value = id =>
+      document.getElementById(id).value.trim();
+
+    const billed = Number(value("amountBilled")) || 0;
+    const paid = Number(value("amountPaid")) || 0;
+
+    if (paid > billed) {
+      alert("Amount paid cannot exceed amount billed.");
+      return;
+    }
+
+    const payerType = value("payer");
+    const payerName = value("payerName");
+
+    const payer =
+      payerName
+        ? payerType + ": " + payerName
+        : payerType;
+
+    const record = {
+
+      id: "SL-" + Date.now().toString(36).toUpperCase(),
+
+      date: value("surgeryDate"),
+      hospital: value("hospital"),
+      procedure: value("procedure"),
+      payer,
+
+      agreedFee: Number(value("agreedFee")) || 0,
+
+      dateBilled: value("dateBilled"),
+      billed,
+
+      paid,
+      datePaid: value("datePaid"),
+
+      paymentMethod: value("paymentMethod"),
+      status: value("status"),
+
+      rejectionReason: value("rejectionReason"),
+      notes: value("notes")
+
+    };
+
+    cases.push(record);
+
+    saveData();
+
+    this.reset();
+
+    showPage("dashboard");
+
+    alert("Case saved: " + record.id);
+
+  });
+
+
+// CSV EXPORT
+
+function exportCSV() {
+
+  const headers = [
+    "id",
+    "date",
+    "hospital",
+    "procedure",
+    "payer",
+    "agreedFee",
+    "dateBilled",
+    "billed",
+    "paid",
+    "datePaid",
+    "paymentMethod",
+    "status",
+    "rejectionReason",
+    "notes"
+  ];
+
+  function escapeCSV(value) {
+
+    return '"' +
+      String(value ?? "").replace(/"/g,'""') +
+      '"';
+
+  }
+
+  const rows = [
+    headers.join(","),
+    ...cases.map(item =>
+      headers.map(key =>
+        escapeCSV(item[key])
+      ).join(",")
+    )
+  ];
+
+  const blob = new Blob(
+    [rows.join("\r\n")],
+    {type:"text/csv;charset=utf-8"}
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "Surgeon_Ledger_Export.csv";
+
+  document.body.append(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url),3000);
+
+}
+
+
+// RESET DEMO
+
+function resetDemo() {
+
+  if (!confirm(
+    "Replace all saved cases with fictional demonstration data?"
+  )) {
+    return;
+  }
+
+  cases = sampleCases();
+
+  saveData();
+  renderDashboard();
+
+}
+
+
+// INITIALIZE
+
+loadData();
+renderDashboard();
+
+</script>
+
+</body>
+</html>
